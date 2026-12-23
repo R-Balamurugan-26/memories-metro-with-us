@@ -145,12 +145,12 @@ const urls={};let songTry=0;
 const pickNow=()=>S.pick||(store?store.pick:'piano');
 async function songs(){const p=pickNow(),x=store&&store.songs.find(q=>q.id===p);tracks();const n=++songTry;
   if(!x){snd.song(null,p!=='none');return}
-  try{if(!urls[x.id])urls[x.id]=URL.createObjectURL(await store.songBlob(x));if(n===songTry){snd.song(urls[x.id]);tracks()}}catch(e){if(n===songTry){snd.song(null,true);say(`"${x.name}" could not be loaded, so the piano is playing.`)}}}
+  try{if(!urls[x.id])urls[x.id]=x.url||URL.createObjectURL(await store.songBlob(x));if(n===songTry){snd.song(urls[x.id]);tracks()}}catch(e){if(n===songTry){snd.song(null,true);say(`"${x.name}" could not be loaded, so the piano is playing.`)}}}
 function tracks(){const L=$('tracks'),p=pickNow(),can=store&&store.canEdit;L.textContent='';
   const row=(id,name,note,x)=>{const d=document.createElement('div'),b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('small');t.textContent=name;s.textContent=note;b.append(t,s);b.setAttribute('role','radio');b.setAttribute('aria-checked',p===id);b.onclick=()=>choose(id);d.append(b);
-    if(x&&can){const r=document.createElement('button');r.className='rm';r.textContent='Remove';r.setAttribute('aria-label','Remove '+name);r.onclick=async()=>{if(r.dataset.sure!=='1'){r.dataset.sure='1';r.textContent='Sure?';setTimeout(()=>{r.dataset.sure='';r.textContent='Remove'},3000);return}try{if(pickNow()===x.id)await choose('piano');await store.removeSong(x);say('Song removed.')}catch{say('It could not be removed. Please try again.')}};d.append(r)}
+    if(x&&can&&!x.url){const r=document.createElement('button');r.className='rm';r.textContent='Remove';r.setAttribute('aria-label','Remove '+name);r.onclick=async()=>{if(r.dataset.sure!=='1'){r.dataset.sure='1';r.textContent='Sure?';setTimeout(()=>{r.dataset.sure='';r.textContent='Remove'},3000);return}try{if(pickNow()===x.id)await choose('piano');await store.removeSong(x);say('Song removed.')}catch{say('It could not be removed. Please try again.')}};d.append(r)}
     L.append(d)};
-  (store?store.songs:[]).forEach(x=>row(x.id,x.name,p===x.id&&!urls[x.id]?'Loading…':'Your song',x));row('piano','Soft piano','Built in');row('none','No music','Only the train')}
+  (store?store.songs:[]).forEach(x=>row(x.id,x.name,p===x.id&&!urls[x.id]?'Loading…':x.url?'Film song':'Your song',x));row('piano','Soft piano','Built in');row('none','No music','Only the train')}
 async function choose(id){S.pick=id;songs();if(!snd.on&&id!=='none')sound(true);if(store&&store.canEdit)try{await store.setPick(id)}catch{say('The choice could not be saved. It plays for now.')}}
 const music=on=>{document.body.classList.toggle('music',on);$('mus').setAttribute('aria-expanded',on);if(on)tracks()};
 $('mus').onclick=()=>music(!document.body.classList.contains('music'));$('muclose').onclick=()=>music(false);canvas.addEventListener('pointerdown',()=>music(false));

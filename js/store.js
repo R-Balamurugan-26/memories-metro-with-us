@@ -8,7 +8,9 @@ const tx=(d,m,f)=>new Promise((ok,no)=>{const t=d.transaction('slots',m),q=f(t.o
 export async function openStore(onChange,onSongs){
   const S={canEdit:false,mode:'view',map:{},base:{},songs:[],pick:'piano',onSongs};const songsChanged=()=>S.onSongs&&S.onSongs(S);
   try{S.base=await (await fetch('data/memories.json')).json()}catch{}
-  S.map={...S.base};onChange(S.map,S);
+  // songs shipped with the site: the first one plays for every visitor
+  let ship=[];try{const r=await fetch('data/songs.json');if(r.ok)ship=(await r.json()).map((x,i)=>({id:x.id,name:x.name,at:i,url:new URL(x.src,document.baseURI).href}))}catch{}
+  S.map={...S.base};S.songs=[...ship];if(ship[0])S.pick=ship[0].id;onChange(S.map,S);if(ship[0])songsChanged();
   const cl=window.claude;
   if(cl&&cl.use){
     Promise.all([cl.use('db'),cl.use('assets')]).then(([db,assets])=>{
@@ -30,7 +32,7 @@ export async function openStore(onChange,onSongs){
     }).catch(e=>console.warn('store',e));
   }else if(/^(localhost|127\.)/.test(location.hostname)||location.hash==='#edit'){
     try{const d=await idb();S.mode='local';S.canEdit=true;const urls={};
-      const load=async()=>{const m={...S.base},ks=await tx(d,'readonly',s=>s.getAllKeys()),vs=await tx(d,'readonly',s=>s.getAll());S.songs=[];ks.forEach((k,i)=>{const x=vs[i];if(k==='pick'){S.pick=x;return}if(k.startsWith('song:')){S.songs.push({id:k.slice(5),name:x.name,at:x.at,file:x.file});return}const u=urls[k]&&urls[k].f===x.stamp?urls[k]:(urls[k]={f:x.stamp,src:URL.createObjectURL(x.file),thumb:x.thumb?URL.createObjectURL(x.thumb):''});m[k]={k:x.k,w:x.w,h:x.h,cap:x.cap,src:u.src,thumb:u.thumb}});S.map=m;S.songs.sort((a,b)=>a.at-b.at);onChange(m,S);songsChanged()};
+      const load=async()=>{const m={...S.base},ks=await tx(d,'readonly',s=>s.getAllKeys()),vs=await tx(d,'readonly',s=>s.getAll());S.songs=[...ship];ks.forEach((k,i)=>{const x=vs[i];if(k==='pick'){S.pick=x;return}if(k.startsWith('song:')){S.songs.push({id:k.slice(5),name:x.name,at:x.at,file:x.file});return}const u=urls[k]&&urls[k].f===x.stamp?urls[k]:(urls[k]={f:x.stamp,src:URL.createObjectURL(x.file),thumb:x.thumb?URL.createObjectURL(x.thumb):''});m[k]={k:x.k,w:x.w,h:x.h,cap:x.cap,src:u.src,thumb:u.thumb}});S.map=m;S.songs.sort((a,b)=>a.at-b.at);onChange(m,S);songsChanged()};
       S.songBlob=async x=>x.file;
       S.addSong=async(f,name)=>{const id='s'+Date.now().toString(36);await tx(d,'readwrite',s=>s.put({name,at:Date.now(),file:f},'song:'+id));await S.setPick(id);return id};
       S.setPick=async p=>{await tx(d,'readwrite',s=>s.put(p,'pick'));await load()};
