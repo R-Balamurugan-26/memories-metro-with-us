@@ -10,7 +10,7 @@ import {Film} from './post.js';
 import {Sound} from './audio.js';
 import {Avatars} from './avatars.js';
 import {Opening} from './film.js';
-import {openStore,prepare,MAX_SONG} from './store.js';
+import {openStore,prepare,MAX_SONG} from './store.js?v=3';
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
 const bar=k=>{$('bar').style.width=k*100+'%'},tick=()=>new Promise(r=>setTimeout(r,0));
 const canvas=$('view');let R;
@@ -55,7 +55,7 @@ async function build(){
   LAND();S.mode='film';for(let i=0;i<8;i++)frame(.016);draw();S.mode='out';
   ready=true;last=performance.now();loop.on=true;requestAnimationFrame(loop);
   $('load').classList.add('gone');document.body.classList.add('out');window.READY=true;
-  store=await openStore((m,st)=>{store=st;pol.apply(m);document.body.classList.toggle('edit',st.canEdit);if(view.slot&&view.want){const it=view.slot.item;if((it?it.src:'')!==view.of)view.load();else view.refresh();panel();$('mute').hidden=!(it&&it.k==='video')}},st=>{store=st;songs()});
+  store=await openStore((m,st)=>{store=st;pol.apply(m);document.body.classList.toggle('edit',st.canEdit);if(view.slot&&view.want){const it=view.slot.item;if((it?it.src:'')!==view.of)view.load();else view.refresh();panel();$('mute').hidden=!(it&&it.k==='video')}mine()},st=>{store=st;songs();mine()});mine();
 }
 function neon(){ // the end of the train: hello, 2027
   const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';const w=(t,y,f,k)=>{x.font=f;x.shadowColor=k;for(const b of[60,28,8]){x.shadowBlur=b;x.strokeStyle=k;x.lineWidth=9;x.strokeText(t,512,y)}x.shadowBlur=0;x.strokeStyle='#fff';x.lineWidth=3.5;x.strokeText(t,512,y)};
@@ -101,7 +101,7 @@ function cine(dt){const left=SLOTS.filter(s=>s.wz<S.p.z-.45).sort((a,b)=>b.wz-a.
   S.yaw+=ang(y-S.yaw)*(1-Math.exp(-1.1*dt));S.pitch+=(p+Math.sin(U.uT.value*.3)*.03-S.pitch)*(1-Math.exp(-1.1*dt));S.p.x+=(Math.sin(S.p.z*.4)*.12-S.p.x)*dt*.5;if(S.p.z<T.end+1.9){stopCine()}}
 // ---------- input ----------
 const K={},joy={x:0,y:0};
-addEventListener('keydown',e=>{if(/input|textarea/i.test(e.target.tagName))return;const k=e.key.toLowerCase();K[k]=1;if(k==='escape')closeView();if(view.want){if(k==='arrowright')step(1);if(k==='arrowleft')step(-1)}else if((k==='enter'||k===' ')&&S.mode==='out'&&e.target===document.body)enter()});
+addEventListener('keydown',e=>{if(/input|textarea/i.test(e.target.tagName))return;const k=e.key.toLowerCase();K[k]=1;if(k==='escape'){closeView();sheetUp(false)}if(view.want){if(k==='arrowright')step(1);if(k==='arrowleft')step(-1)}else if((k==='enter'||k===' ')&&S.mode==='out'&&e.target===document.body)enter()});
 addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0});
 const ray=new THREE.Raycaster(),nd=new THREE.Vector2(),ptr=new Map();let drag=null;
 const pickAt=(x,y)=>{nd.set(x/vw*2-1,1-y/vh*2);ray.setFromCamera(nd,cam);const c=[];ray.far=9;
@@ -133,11 +133,11 @@ function step(d){const i=(SLOTS.indexOf(view.slot)+d+SLOTS.length)%SLOTS.length,
 function panel(){const s=view.slot;if(!s)return;$('when').textContent=`${NAMES[s.m-1]} 2026`;$('count').textContent=`${SLOTS.indexOf(s)+1} of ${SLOTS.length}`;$('smp').hidden=!!s.item;const c=$('cap');if(document.activeElement!==c)c.value=s.item?s.item.cap||'':'';c.disabled=!s.item;$('del').hidden=!s.item;$('pick').querySelector('span').textContent=s.item?'Change photo or video':'Add photo or video'}
 const say=(t,ms=4200)=>{const n=$('toast');n.textContent=t;n.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>n.classList.remove('on'),ms)};
 $('file').addEventListener('change',async e=>{const f=e.target.files[0],s=view.slot;e.target.value='';if(!f||!s)return;await fill([[s,f]])});
-$('many').addEventListener('change',async e=>{const F=[...e.target.files];e.target.value='';const ci=clamp(Math.floor((-S.p.z-2.4)/(T.L+T.gap)),0,3),free=[...SLOTS.filter(s=>!s.item&&s.coach>=ci),...SLOTS.filter(s=>!s.item&&s.coach<ci)];if(F.length>free.length)say(`Only ${free.length} empty polaroids are left, so the first ${free.length} go up.`);await fill(F.slice(0,free.length).map((f,i)=>[free[i],f]))});
-async function fill(list){if(!store||!store.canEdit)return;let ok=0;document.body.classList.add('busy');for(const[s,f]of list){try{say(list.length>1?`Hanging ${ok+1} of ${list.length}…`:'Hanging it up…',60000);const o=await prepare(f);o.cap=s.item?s.item.cap||'':'';await store.put(s.id,o);ok++}catch(x){say(`${f.name}: ${x.message||'could not be saved'}`,7000);await new Promise(r=>setTimeout(r,list.length>1?2600:0));if(list.length===1){document.body.classList.remove('busy');return}}}document.body.classList.remove('busy');say(ok===1?'It is up on the string.':`${ok} memories are up on the strings.`);snd.fx('chime')}
+$('many').addEventListener('change',async e=>{const F=[...e.target.files];e.target.value='';const mo=+$('where').value,ci=S.mode==='inside'?clamp(Math.floor((-S.p.z-2.4)/(T.L+T.gap)),0,3):0,rank=s=>mo?(s.m-mo+12)%12:s.coach>=ci?0:1,free=SLOTS.filter(s=>!s.item).sort((a,b)=>rank(a)-rank(b));if(!F.length)return;if(!free.length)return say('Every polaroid is full. Tap one to change it.',6000);sheetUp(false);if(F.length>free.length)say(`Only ${free.length} empty polaroids are left, so the first ${free.length} go up.`);await fill(F.slice(0,free.length).map((f,i)=>[free[i],f]))});
+async function fill(list){if(!store||!store.canEdit)return;let ok=0;document.body.classList.add('busy');for(const[s,f]of list){try{say(list.length>1?`Hanging ${ok+1} of ${list.length}…`:'Hanging it up…',60000);const o=await prepare(f);o.cap=s.item?s.item.cap||'':'';await store.put(s.id,o);ok++}catch(x){say(`${f.name}: ${x.message||'could not be saved'}`,7000);await new Promise(r=>setTimeout(r,list.length>1?2600:0));if(list.length===1){document.body.classList.remove('busy');return}}}document.body.classList.remove('busy');say(ok===1?'It is up on the string.':`${ok} memories are up on the strings.`+(S.mode==='out'?' Get on the train to see them.':''),6500);snd.fx('chime')}
 let ct;$('cap').addEventListener('input',e=>{const s=view.slot;if(!s||!s.item)return;pol.setCap(s,e.target.value||`${NAMES[s.m-1]} 2026`);view.refresh();clearTimeout(ct);const v=e.target.value;ct=setTimeout(()=>store.caption(s.id,v).catch(()=>say('The caption was not saved. Please try again.')),700)});
 $('del').onclick=async()=>{const s=view.slot,b=$('del');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.querySelector('span').textContent='Tap again to remove';setTimeout(()=>{b.dataset.sure='';b.querySelector('span').textContent='Remove'},3000);return}b.dataset.sure='';b.querySelector('span').textContent='Remove';try{await store.remove(s.id);say('Removed.')}catch{say('It could not be removed. Please try again.')}};
-$('pick').onclick=()=>$('file').click();$('add').onclick=()=>$('many').click();$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=closeView;
+$('pick').onclick=()=>$('file').click();$('add').onclick=()=>sheetUp(!document.body.classList.contains('mine'));$('go2').onclick=()=>sheetUp(true);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=closeView;
 $('mute').onclick=()=>{S.wantAudio=!S.wantAudio;snd.duck(S.wantAudio);$('mute').setAttribute('aria-pressed',!S.wantAudio)};
 function sound(on){snd.touched=true;snd.set(on);snd.inside(S.mode==='inside');$('snd').setAttribute('aria-pressed',on);$('snd').querySelector('span').textContent=on?'Sound on':'Sound off'}
 // ---------- music ----------
@@ -151,16 +151,25 @@ function tracks(){const L=$('tracks'),p=pickNow(),can=store&&store.canEdit;L.tex
     if(x&&can&&!x.url){const r=document.createElement('button');r.className='rm';r.textContent='Remove';r.setAttribute('aria-label','Remove '+name);r.onclick=async()=>{if(r.dataset.sure!=='1'){r.dataset.sure='1';r.textContent='Sure?';setTimeout(()=>{r.dataset.sure='';r.textContent='Remove'},3000);return}try{if(pickNow()===x.id)await choose('piano');await store.removeSong(x);say('Song removed.')}catch{say('It could not be removed. Please try again.')}};d.append(r)}
     L.append(d)};
   (store?store.songs:[]).forEach(x=>row(x.id,x.name,p===x.id&&!urls[x.id]?'Loading…':x.url?'Film song':'Your song',x));row('piano','Soft piano','Built in');row('none','No music','Only the train')}
-async function choose(id){S.pick=id;songs();if(!snd.on&&id!=='none')sound(true);if(store&&store.canEdit)try{await store.setPick(id)}catch{say('The choice could not be saved. It plays for now.')}}
+async function choose(id){S.pick=id;songs();mine();if(!snd.on&&id!=='none')sound(true);if(store&&store.canEdit)try{await store.setPick(id)}catch{say('The choice could not be saved. It plays for now.')}}
+// ---------- make it yours: uploads, song, and one file to pass on ----------
+const sheetUp=on=>{if(on)music(false);document.body.classList.toggle('mine',on);$('add').setAttribute('aria-expanded',on);if(on)mine()};
+NAMES.forEach((n,i)=>$('where').add(new Option(`${n} 2026`,i+1)));
+function mine(){if(!store)return;const n=SLOTS.filter(s=>s.item).length,x=store.songs.find(q=>q.id===pickNow());$('mycount').textContent=n?`${n} of ${SLOTS.length} polaroids are filled. Tap any polaroid in the train to change it, write a caption or remove it.`:'JPG, PNG, MP4. You can pick many at once.';
+  $('mysong').textContent='Playing: '+(x?x.name:pickNow()==='none'?'no music':'Soft piano');$('keep').hidden=!store.pack;$('keepnote').textContent=(store.temp?'This browser is not letting the page save, so uploads disappear when you close it. ':'Your uploads stay in this browser, on this device. ')+'To show them to someone, save your train as a file and send it. They open it here.'}
+$('miclose').onclick=()=>sheetUp(false);canvas.addEventListener('pointerdown',()=>sheetUp(false));$('upmany').onclick=()=>$('many').click();$('upsong').onclick=()=>$('songfile').click();$('tomusic').onclick=()=>{sheetUp(false);music(true)};
+$('pack').onclick=async()=>{if(!SLOTS.some(s=>s.item)&&!store.songs.some(x=>!x.url))return say('Upload something first, then save it.');try{const a=document.createElement('a'),u=URL.createObjectURL(await store.pack());a.href=u;a.download='my-2026-train.metro';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);say('Saved as my-2026-train.metro. Send that file to anyone.',7000)}catch{say('The file could not be made. Please try again.')}};
+$('unpack').onclick=()=>$('packfile').click();$('packfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;say('Opening the train…',60000);try{const n=await store.unpack(f);S.pick=null;songs();mine();sheetUp(false);say(`${n} memories are up on the strings.`+(S.mode==='out'?' Get on the train to see them.':''),6500)}catch(x){say(x.message||'That file could not be opened.',6000)}});
+$('wipe').onclick=async()=>{const b=$('wipe');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove everything';setTimeout(()=>{b.dataset.sure='';b.textContent='Remove everything I added'},3500);return}b.dataset.sure='';b.textContent='Remove everything I added';try{await store.wipe();S.pick=null;songs();mine();say('Everything you added is gone.')}catch{say('It could not be removed. Please try again.')}};
 const music=on=>{document.body.classList.toggle('music',on);$('mus').setAttribute('aria-expanded',on);if(on)tracks()};
-$('mus').onclick=()=>music(!document.body.classList.contains('music'));$('muclose').onclick=()=>music(false);canvas.addEventListener('pointerdown',()=>music(false));
+$('mus').onclick=()=>{sheetUp(false);music(!document.body.classList.contains('music'))};$('muclose').onclick=()=>music(false);canvas.addEventListener('pointerdown',()=>music(false));
 $('vol').oninput=e=>snd.volume(e.target.value/100);$('addsong').onclick=()=>$('songfile').click();
 $('songfile').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f||!store||!store.canEdit)return;
   if(/\.(mpeg|mpga|mp3)$/i.test(f.name)&&f.type!=='audio/mpeg')f=new File([f],f.name,{type:'audio/mpeg'}); // Windows calls these video/mpeg
   if(f.size>MAX_SONG)return say(`That song is ${Math.round(f.size/1048576)} MB. Please pick one under 22 MB.`,6000);
   const ok=await new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(f);const end=v=>{URL.revokeObjectURL(u);r(v)};a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);setTimeout(()=>end(false),12000);a.preload='metadata';a.src=u});
   if(!ok)return say('This browser cannot play that file. An MP3 works everywhere.',6000);
-  $('addsong').disabled=true;say('Adding your song…',90000);try{const id=await store.addSong(f,f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim().slice(0,60)||'My song');urls[id]=URL.createObjectURL(f);S.pick=id;songs();if(!snd.on)sound(true);say('Your song is playing.')}catch(x){say(x.message||'The song could not be saved. Please try again.',7000)}$('addsong').disabled=false});
+  $('addsong').disabled=true;say('Adding your song…',90000);try{const id=await store.addSong(f,f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim().slice(0,60)||'My song');urls[id]=URL.createObjectURL(f);S.pick=id;songs();mine();if(!snd.on)sound(true);say('Your song is playing.')}catch(x){say(x.message||'The song could not be saved. Please try again.',7000)}$('addsong').disabled=false});
 $('snd').onclick=()=>sound(!snd.on);$('go').onclick=()=>enter();$('exit').onclick=leave;$('cine').onclick=()=>S.cine?stopCine():startCine();
 $('months').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopCine();closeView();const i=+b.dataset.c;S.glide={z:T.z0(i)-2.95,x:0,yaw:Math.PI,pitch:0,v:9}};
 const jp=$('joy'),knob=jp.firstElementChild;const jm=e=>{const r=jp.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=Math.abs(x)<.15?0:x;joy.y=Math.abs(y)<.12?0:y;knob.style.transform=`translate(${x*30}px,${y*30}px)`};

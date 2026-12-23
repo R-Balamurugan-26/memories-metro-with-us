@@ -1,10 +1,12 @@
 // Where the memories live. Three layers, first match wins:
 //  1. inside Claude: shared photo storage (every device of the owner sees the same train)
-//  2. anywhere else: this browser's own storage, when the page is opened with #edit
+//  2. anywhere else: this browser's own storage, so every visitor can hang their own
 //  3. data/memories.json: photos shipped with the site, seen by every visitor
 const LS='metro-2026';
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open(LS,1);r.onupgradeneeded=()=>r.result.createObjectStore('slots');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const tx=(d,m,f)=>new Promise((ok,no)=>{const t=d.transaction('slots',m),q=f(t.objectStore('slots'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)});
+const tx=(d,m,f)=>d.mem?Promise.resolve(f(d.mem).result):new Promise((ok,no)=>{const t=d.transaction('slots',m),q=f(t.objectStore('slots'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error&&t.error.name==='QuotaExceededError'?Error('This browser has no space left for it.'):t.error||Error('It could not be saved.'))});
+// private windows can refuse storage: keep things in memory for this visit instead
+const memory=()=>{const m=new Map(),r=result=>({result});return{mem:{getAllKeys:()=>r([...m.keys()]),getAll:()=>r([...m.values()]),get:k=>r(m.get(k)),put:(v,k)=>r(m.set(k,v)&&k),delete:k=>r(m.delete(k)),clear:()=>r(m.clear())}}};
 export async function openStore(onChange,onSongs){
   const S={canEdit:false,mode:'view',map:{},base:{},songs:[],pick:'piano',onSongs};const songsChanged=()=>S.onSongs&&S.onSongs(S);
   try{S.base=await (await fetch('data/memories.json')).json()}catch{}
@@ -30,16 +32,23 @@ export async function openStore(onChange,onSongs){
       S.remove=async id=>{const r=S.map[id]&&S.map[id].raw;await db.doc('slots/'+id).delete();if(r)for(const a of[r.src,r.thumb])if(a)await assets.delete(a).catch(()=>{})};
       onChange(S.map,S);
     }).catch(e=>console.warn('store',e));
-  }else if(/^(localhost|127\.)/.test(location.hostname)||location.hash==='#edit'){
-    try{const d=await idb();S.mode='local';S.canEdit=true;const urls={};
+  }else{
+    try{let d;try{d=await idb()}catch{d=memory();S.temp=true}S.mode='local';S.canEdit=true;const urls={};
       const load=async()=>{const m={...S.base},ks=await tx(d,'readonly',s=>s.getAllKeys()),vs=await tx(d,'readonly',s=>s.getAll());S.songs=[...ship];ks.forEach((k,i)=>{const x=vs[i];if(k==='pick'){S.pick=x;return}if(k.startsWith('song:')){S.songs.push({id:k.slice(5),name:x.name,at:x.at,file:x.file});return}const u=urls[k]&&urls[k].f===x.stamp?urls[k]:(urls[k]={f:x.stamp,src:URL.createObjectURL(x.file),thumb:x.thumb?URL.createObjectURL(x.thumb):''});m[k]={k:x.k,w:x.w,h:x.h,cap:x.cap,src:u.src,thumb:u.thumb}});S.map=m;S.songs.sort((a,b)=>a.at-b.at);onChange(m,S);songsChanged()};
       S.songBlob=async x=>x.file;
       S.addSong=async(f,name)=>{const id='s'+Date.now().toString(36);await tx(d,'readwrite',s=>s.put({name,at:Date.now(),file:f},'song:'+id));await S.setPick(id);return id};
       S.setPick=async p=>{await tx(d,'readwrite',s=>s.put(p,'pick'));await load()};
       S.removeSong=async x=>{await tx(d,'readwrite',s=>s.delete('song:'+x.id));await load()};
-      S.put=async(id,o)=>{await tx(d,'readwrite',s=>s.put({...o,stamp:Date.now()+Math.random()},id));await load()};
+      S.put=async(id,o)=>{await tx(d,'readwrite',s=>s.put({...o,stamp:Date.now()+Math.random()},id));navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});await load()};
       S.caption=async(id,cap)=>{const x=await tx(d,'readonly',s=>s.get(id));if(x){x.cap=cap;await tx(d,'readwrite',s=>s.put(x,id));await load()}};
       S.remove=async id=>{await tx(d,'readwrite',s=>s.delete(id));await load()};
+      // one file that holds the whole train: [length][index as JSON][photos, videos and songs back to back]
+      S.pack=async()=>{const ks=await tx(d,'readonly',s=>s.getAllKeys()),vs=await tx(d,'readonly',s=>s.getAll()),parts=[],idx=[];ks.forEach((k,i)=>{const v=vs[i];if(typeof v!=='object'){idx.push({k,v});return}const o={},b={};for(const n in v)if(v[n] instanceof Blob){b[n]=[v[n].size,v[n].type];parts.push(v[n])}else o[n]=v[n];idx.push({k,o,b})});
+        const j=new TextEncoder().encode(JSON.stringify({metro:1,idx})),n=new Uint32Array([j.length]);return new Blob(['METRO1\n\n',n,j,...parts],{type:'application/octet-stream'})};
+      S.unpack=async f=>{const bad=()=>Error('That is not a saved train.');if(await f.slice(0,8).text()!=='METRO1\n\n')throw bad();const n=new Uint32Array(await f.slice(8,12).arrayBuffer())[0];let x;try{x=JSON.parse(await f.slice(12,12+n).text())}catch{throw bad()}
+        let at=12+n;const put=[];for(const e of x.idx){if(!/^(pick|song:[\w-]+|m\d\d-\d)$/.test(e.k))continue;if(!e.b){put.push([e.k,e.v]);continue}const v={...e.o};for(const m in e.b){v[m]=new Blob([await f.slice(at,at+e.b[m][0]).arrayBuffer()],{type:e.b[m][1]});at+=e.b[m][0]}if(v.stamp)v.stamp=Date.now()+Math.random();put.push([e.k,v])}
+        for(const[k,v]of put)await tx(d,'readwrite',s=>s.put(v,k));await load();return put.filter(p=>p[0][0]==='m').length};
+      S.wipe=async()=>{await tx(d,'readwrite',s=>s.clear());S.pick=ship[0]?ship[0].id:'piano';await load()};
       await load();
     }catch(e){console.warn('local store',e)}
   }
