@@ -27,4 +27,4 @@ The key is the month (`m01` to `m12`) and the polaroid (`0` to `3`). `w` and `h`
 There is no build step. In this folder run `python3 -m http.server 8000` and open http://localhost:8000.
 
 ## Credits
-three.js (MIT). Passengers are based on MakeHuman (CC0). The opening film and the two characters were made with Google Flow. The built-in piano is generated in the browser.
+three.js (MIT). Passengers are based on MakeHuman (CC0). The opening film and the two characters were made with Google Flow. The built-in piano is generated in the browser. "The Metro Proposal" belongs to its rights holders and is used here under licence; it is not free to reuse.
