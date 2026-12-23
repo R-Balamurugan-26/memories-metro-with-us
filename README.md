@@ -10,7 +10,7 @@ A cinematic 3D night metro that holds a year of memories. Touch the train, fly i
 - **Cinema ride** walks the whole train for you.
 
 ## Adding photos and videos
-**To try it out:** open the site with `#edit` at the end of the address. Photos, videos and songs you add there stay in that browser only.
+**Anyone can make it theirs:** press **Upload** to hang photos and videos and to play your own song. Uploads stay in that browser, on that device. **Save my train** puts everything into one file; whoever you send it to opens it with **Open a saved train**.
 
 **For every visitor:** put the files in a `photos` folder and list them in `data/memories.json`:
 

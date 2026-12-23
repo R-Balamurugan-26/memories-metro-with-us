@@ -29,10 +29,11 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8
 #title h1{font:400 clamp(44px,8.2vw,104px)/.95 Anton,"Arial Narrow",Impact,sans-serif;margin:0 0 14px;text-wrap:balance}
 #title p{margin:0 0 20px;font-size:clamp(16px,1.6vw,19px);max-width:34ch}
 #go{background:var(--red);color:#fff;padding:0 26px;min-height:52px;border-radius:26px;font-weight:600;font-size:17px}
+#acts{display:flex;gap:8px;width:max-content;max-width:calc(100vw - 40px)}#go2{display:none;color:var(--cream);background:#1a0c08b3;border:1.5px solid #fbe9cd80;padding:0 20px;min-height:52px;border-radius:26px;font-weight:600;font-size:17px;white-space:nowrap}.edit #go2{display:inline-flex}.out #go2{pointer-events:auto}#go2:hover{background:#3a1a10e6}@media(max-width:560px){#title{width:calc(100vw - 40px)}#acts{width:auto}#go,#go2{flex:1 1 auto;padding:0 10px;font-size:15.5px;white-space:nowrap}}
 #go:hover{background:#e8203a}
 .out #title{opacity:1;visibility:visible;pointer-events:none}.out #go{pointer-events:auto}
 </style>
-<section id="title" class="fade"><h1>2026 Memories Metro</h1><p>One train, twelve months. Touch the metro to step inside.</p><button id="go">Get on the train</button></section>
+<section id="title" class="fade"><h1>2026 Memories Metro</h1><p>One train, twelve months. Touch the metro to step inside.</p><div id="acts"><button id="go">Get on the train</button><button id="go2">Upload your photos</button></div></section>
 <style>
 #top{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 #top button{padding:0 12px;border-radius:22px;background:#1a0c0899;font-size:15px}#top button:hover{background:#3a1a10cc}
@@ -48,31 +49,43 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8
 @media(max-width:560px){#top span{display:none}#top button{width:46px;padding:0}#add span{display:inline!important}#add{width:auto!important;padding:0 14px!important}}
 </style>
 <nav id="top">
-<button id="add"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 6h10v9H7zM12 8.2v4.6M9.7 10.5h4.6"/></svg><span>Add photos</span></button>
+<button id="add" aria-expanded="false" aria-label="Upload photos, videos and songs"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 6h10v9H7zM12 8.2v4.6M9.7 10.5h4.6"/></svg><span>Upload</span></button>
 <button id="cine" aria-label="Cinema ride"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="11" rx="2"/><path d="M15 11l6-3v9l-6-3"/></svg><span>Cinema ride</span></button>
 <button id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><span>Sound off</span></button>
 <button id="mus" aria-expanded="false" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span></button>
 <button id="exit" aria-label="Step outside"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg><span>Step outside</span></button></nav>
 <nav id="months" class="fade" aria-label="Coaches"><button data-c="0">Jan–Mar</button><button data-c="1">Apr–Jun</button><button data-c="2">Jul–Sep</button><button data-c="3">Oct–Dec</button></nav>
 <style>
-#music{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px);width:min(360px,calc(100vw - 24px));max-height:calc(100% - 84px);overflow-y:auto;overscroll-behavior:contain;background:#1f0f0af2;border-radius:20px;padding:14px 16px 16px;transform:translateY(-8px)}
-.music #music{opacity:1;visibility:visible;pointer-events:auto;transform:none}.look #music{opacity:0;visibility:hidden}
-#music.fade{transition:opacity .25s,visibility .25s,transform .25s}
-#music header{display:flex;justify-content:space-between;align-items:center}#music h2{font:400 26px/1 Anton,Impact,sans-serif;margin:0}#muclose{width:44px}
+:is(#music,#mine){position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px);width:min(360px,calc(100vw - 24px));max-height:calc(100% - 84px);overflow-y:auto;overscroll-behavior:contain;background:#1f0f0af2;border-radius:20px;padding:14px 16px 16px;transform:translateY(-8px)}
+.music #music,.mine #mine{opacity:1;visibility:visible;pointer-events:auto;transform:none}.look :is(#music,#mine){opacity:0;visibility:hidden}
+:is(#music,#mine).fade{transition:opacity .25s,visibility .25s,transform .25s}
+:is(#music,#mine) header{display:flex;justify-content:space-between;align-items:center}:is(#music,#mine) h2{font:400 26px/1 Anton,Impact,sans-serif;margin:0}#muclose,#miclose{width:44px}
 #tracks>div{display:flex;align-items:center;gap:6px}#tracks [role=radio]{flex:1;justify-content:start;text-align:left;gap:12px;padding:8px 0;min-height:52px;flex-wrap:wrap;position:relative;padding-left:34px;row-gap:0}
 #tracks [role=radio]::before{content:"";position:absolute;left:4px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid #fbe9cd99}#tracks [aria-checked=true]::before{border:6px solid var(--red);background:#fff}
-#tracks b{font-weight:600;flex:1 0 100%;overflow-wrap:anywhere;line-height:1.25}#tracks small{font-size:14px;opacity:.75}#tracks .rm{font-size:14px;padding:0 8px;opacity:.85}
+#unpack{padding:0 6px}#tracks b{font-weight:600;flex:1 0 100%;overflow-wrap:anywhere;line-height:1.25}#tracks small{font-size:14px;opacity:.75}#tracks .rm{font-size:14px;padding:0 8px;opacity:.85}
 #music label{display:flex;align-items:center;gap:12px;margin:8px 0 4px;min-height:44px}#vol{flex:1;accent-color:var(--red);height:32px;margin:0}
 #addsong{display:none;width:100%;background:var(--red);color:#fff;font-weight:600;border-radius:24px;min-height:48px;margin-top:6px}.edit #addsong{display:flex}#addsong:disabled{opacity:.5}
-@media(max-width:560px){#music{top:auto;left:0;right:0;bottom:0;width:100%;max-height:78%;border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(24px)}}
+@media(max-width:560px){:is(#music,#mine){top:auto;left:0;right:0;bottom:0;width:100%;max-height:78%;border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(24px)}}
 /* phones: thumb-sized, nothing on top of anything else */
-#tracks [role=radio]::before{box-sizing:border-box}.music #toast{opacity:0}
+#tracks [role=radio]::before{box-sizing:border-box}.music #toast{opacity:0}.mine #toast{z-index:5}
 @media(max-width:379px){#top button{width:42px!important;padding:0!important}#add{width:auto!important;padding:0 11px!important}#toast{font-size:15px;padding:10px 16px}}
 @media(max-width:560px){#top{left:12px;gap:5px}#title{bottom:max(34px,calc(env(safe-area-inset-bottom) + 26px))}#title h1{font-size:clamp(52px,17.5vw,84px)}#months{width:calc(100vw - 24px);max-width:420px}#months button{flex:1;padding:0 4px}#toast{width:max-content}}
 @media(max-height:480px){#title{bottom:18px;max-width:46vw}#title h1{font-size:clamp(34px,12vh,48px);margin-bottom:6px}#title p{margin-bottom:10px;font-size:15px}#go{min-height:46px}#joy{bottom:14px;width:92px;height:92px}#joy i{inset:28px}#panel{padding-top:6px;padding-bottom:8px;gap:4px;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;column-gap:14px}#ed{width:auto;flex-wrap:nowrap}#nav p{min-width:130px}#cap{flex-basis:130px}#toast{top:60px}}
 </style>
 <section id="music" class="fade" aria-label="Music"><header><h2>Music</h2><button id="muclose" aria-label="Close music"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
 <div id="tracks" role="radiogroup" aria-label="Song"></div><label for="vol">Volume<input id="vol" type="range" min="0" max="100" value="70"></label><button id="addsong">Add your own song</button><input id="songfile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.mpeg" hidden></section>
+<style>
+#mine p{margin:6px 0 10px;line-height:1.4;font-size:15px;opacity:.9}#mine h3{font:600 17px/1.3 "Hind Madurai",sans-serif;margin:14px 0 6px;padding-top:12px;border-top:1px solid #fbe9cd2e}
+#mine button.b{width:100%;min-height:48px;border-radius:24px;font-weight:600;border:1.5px solid #fbe9cd66;margin-top:8px}#mine button.r{background:var(--red);border-color:transparent;color:#fff}
+#mine .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mine label{display:flex;align-items:center;gap:12px;min-height:48px}#where{flex:1;min-width:0;height:46px;border-radius:14px;border:1.5px solid #fbe9cd66;background:#2c1610;color:var(--cream);font:inherit;font-size:16px;padding:0 12px}
+#wipe{width:100%;font-size:14px;opacity:.85;margin-top:4px;min-height:44px}.busy #mine button.b{opacity:.5;pointer-events:none}
+</style>
+<section id="mine" class="fade" aria-label="Upload"><header><h2>Make it yours</h2><button id="miclose" aria-label="Close upload"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<label for="where">Hang in<select id="where"><option value="0">Next empty polaroids</option></select></label>
+<button class="b r" id="upmany">Upload photos and videos</button><p id="mycount"></p>
+<h3>Song</h3><p id="mysong"></p><div class="two"><button class="b" id="upsong">Upload a song</button><button class="b" id="tomusic">Choose music</button></div>
+<div id="keep" hidden><h3>Show it to someone</h3><p id="keepnote"></p><div class="two"><button class="b" id="pack">Save my train</button><button class="b" id="unpack">Open a saved train</button></div><button id="wipe">Remove everything I added</button></div>
+<input id="packfile" type="file" hidden></section>
 <div id="joy" aria-hidden="true"><i></i></div>
 <style>
 #panel{position:fixed;left:0;right:0;bottom:0;padding:26px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:8px;justify-items:center}
@@ -97,5 +110,5 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8
 </style>
 <div id="load"><h2>2026 Memories Metro</h2><div><i id="bar"></i></div><p id="loadmsg">Hanging the lights…</p></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=3"></script>
 </body></html>
