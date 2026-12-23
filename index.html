@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>2026 Memories Metro</title>
+<meta name="description" content="A night metro that holds a year of memories. Step in through the windshield and walk the train.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hind+Madurai:wght@400;500;600&family=Kalam&family=Kavivanar&family=Oswald:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--cream:#fbe9cd;--red:#d3122b;--night:#0a1719}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--cream);font:500 16px/1.45 "Hind Madurai","Noto Sans Tamil",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--cream);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+.fade{transition:opacity .7s,visibility .7s;opacity:0;visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#film{position:fixed;inset:0;background:var(--night) center/cover;transition:opacity .7s;z-index:1;pointer-events:none}#film.gone{opacity:0}
+#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#fly{opacity:0;transition:opacity .45s}#fly.on{opacity:1}
+#film::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#050d0fcc,#050d0f00 55%);opacity:0;transition:opacity .8s}.out #film::after{opacity:1}
+#title,#top,#months,#joy,#panel,#toast{z-index:2}#load{z-index:3}
+</style>
+<canvas id="view" aria-label="3D metro train. Drag to look, tap to move and open polaroids."></canvas>
+<div id="film" aria-hidden="true"><video id="loop" muted loop playsinline preload="auto"></video><video id="fly" playsinline preload="auto"></video></div>
+<style>
+#title{position:fixed;left:max(5vw,20px,env(safe-area-inset-left));bottom:max(6vh,26px,env(safe-area-inset-bottom));max-width:min(560px,88vw);text-shadow:0 2px 24px #000a}
+#title h1{font:400 clamp(44px,8.2vw,104px)/.95 Anton,"Arial Narrow",Impact,sans-serif;margin:0 0 14px;text-wrap:balance}
+#title p{margin:0 0 20px;font-size:clamp(16px,1.6vw,19px);max-width:34ch}
+#go{background:var(--red);color:#fff;padding:0 26px;min-height:52px;border-radius:26px;font-weight:600;font-size:17px}
+#go:hover{background:#e8203a}
+.out #title{opacity:1;visibility:visible;pointer-events:none}.out #go{pointer-events:auto}
+</style>
+<section id="title" class="fade"><h1>2026 Memories Metro</h1><p>One train, twelve months. Touch the metro to step inside.</p><button id="go">Get on the train</button></section>
+<style>
+#top{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+#top button{padding:0 12px;border-radius:22px;background:#1a0c0899;font-size:15px}#top button:hover{background:#3a1a10cc}
+#cine,#exit,#add{display:none}.inside #cine,.inside #exit,.inside.edit #add{display:inline-flex}.look #top,.look #months,.look #joy{opacity:0!important;pointer-events:none!important}
+.cine #cine{background:var(--red)!important}
+#months{position:fixed;left:50%;translate:-50% 0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;border-radius:24px;background:#1a0c0899;padding:0 6px}
+#months button{padding:0 clamp(9px,2.4vw,20px);font-size:15px;white-space:nowrap;opacity:.72}#months button[aria-current=true]{opacity:1;box-shadow:inset 0 -3px var(--red)}
+.inside #months{opacity:1;visibility:visible;pointer-events:auto}
+#joy{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);width:104px;height:104px;border-radius:50%;border:1.5px solid #fbe9cd66;background:#1a0c0866;touch-action:none;display:none}
+#joy i{position:absolute;inset:32px;border-radius:50%;background:#fbe9cdcc}
+@media(pointer:coarse){.inside #joy{display:block}}
+.cine #months,.cine #joy{opacity:0;pointer-events:none}
+@media(max-width:560px){#top span{display:none}#top button{width:46px;padding:0}#add span{display:inline!important}#add{width:auto!important;padding:0 14px!important}}
+</style>
+<nav id="top">
+<button id="add"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 6h10v9H7zM12 8.2v4.6M9.7 10.5h4.6"/></svg><span>Add photos</span></button>
+<button id="cine" aria-label="Cinema ride"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="11" rx="2"/><path d="M15 11l6-3v9l-6-3"/></svg><span>Cinema ride</span></button>
+<button id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><span>Sound off</span></button>
+<button id="mus" aria-expanded="false" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span></button>
+<button id="exit" aria-label="Step outside"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg><span>Step outside</span></button></nav>
+<nav id="months" class="fade" aria-label="Coaches"><button data-c="0">Jan–Mar</button><button data-c="1">Apr–Jun</button><button data-c="2">Jul–Sep</button><button data-c="3">Oct–Dec</button></nav>
+<style>
+#music{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px);width:min(360px,calc(100vw - 24px));max-height:calc(100% - 84px);overflow-y:auto;overscroll-behavior:contain;background:#1f0f0af2;border-radius:20px;padding:14px 16px 16px;transform:translateY(-8px)}
+.music #music{opacity:1;visibility:visible;pointer-events:auto;transform:none}.look #music{opacity:0;visibility:hidden}
+#music.fade{transition:opacity .25s,visibility .25s,transform .25s}
+#music header{display:flex;justify-content:space-between;align-items:center}#music h2{font:400 26px/1 Anton,Impact,sans-serif;margin:0}#muclose{width:44px}
+#tracks>div{display:flex;align-items:center;gap:6px}#tracks [role=radio]{flex:1;justify-content:start;text-align:left;gap:12px;padding:8px 0;min-height:52px;flex-wrap:wrap;position:relative;padding-left:34px;row-gap:0}
+#tracks [role=radio]::before{content:"";position:absolute;left:4px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid #fbe9cd99}#tracks [aria-checked=true]::before{border:6px solid var(--red);background:#fff}
+#tracks b{font-weight:600;flex:1 0 100%;overflow-wrap:anywhere;line-height:1.25}#tracks small{font-size:14px;opacity:.75}#tracks .rm{font-size:14px;padding:0 8px;opacity:.85}
+#music label{display:flex;align-items:center;gap:12px;margin:8px 0 4px;min-height:44px}#vol{flex:1;accent-color:var(--red);height:32px;margin:0}
+#addsong{display:none;width:100%;background:var(--red);color:#fff;font-weight:600;border-radius:24px;min-height:48px;margin-top:6px}.edit #addsong{display:flex}#addsong:disabled{opacity:.5}
+@media(max-width:560px){#music{top:auto;left:0;right:0;bottom:0;width:100%;max-height:78%;border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(24px)}}
+/* phones: thumb-sized, nothing on top of anything else */
+#tracks [role=radio]::before{box-sizing:border-box}.music #toast{opacity:0}
+@media(max-width:379px){#top button{width:42px!important;padding:0!important}#add{width:auto!important;padding:0 11px!important}#toast{font-size:15px;padding:10px 16px}}
+@media(max-width:560px){#top{left:12px;gap:5px}#title{bottom:max(34px,calc(env(safe-area-inset-bottom) + 26px))}#title h1{font-size:clamp(52px,17.5vw,84px)}#months{width:calc(100vw - 24px);max-width:420px}#months button{flex:1;padding:0 4px}#toast{width:max-content}}
+@media(max-height:480px){#title{bottom:18px;max-width:46vw}#title h1{font-size:clamp(34px,12vh,48px);margin-bottom:6px}#title p{margin-bottom:10px;font-size:15px}#go{min-height:46px}#joy{bottom:14px;width:92px;height:92px}#joy i{inset:28px}#panel{padding-top:6px;padding-bottom:8px;gap:4px;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;column-gap:14px}#ed{width:auto;flex-wrap:nowrap}#nav p{min-width:130px}#cap{flex-basis:130px}#toast{top:60px}}
+</style>
+<section id="music" class="fade" aria-label="Music"><header><h2>Music</h2><button id="muclose" aria-label="Close music"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div id="tracks" role="radiogroup" aria-label="Song"></div><label for="vol">Volume<input id="vol" type="range" min="0" max="100" value="70"></label><button id="addsong">Add your own song</button><input id="songfile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.mpeg" hidden></section>
+<div id="joy" aria-hidden="true"><i></i></div>
+<style>
+#panel{position:fixed;left:0;right:0;bottom:0;padding:26px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:8px;justify-items:center}
+.look #panel{opacity:1;visibility:visible}.look #panel>*{pointer-events:auto}
+#nav{display:flex;align-items:center;gap:6px}#nav p{margin:0;min-width:168px;text-align:center;line-height:1.25}#nav b{display:block;font-weight:600;font-size:18px}#nav small{font-size:14px;opacity:.85}
+#nav button{width:48px;height:48px;border-radius:50%;background:#1a0c08aa}
+#ed{display:none;gap:8px;flex-wrap:wrap;justify-content:center;width:min(720px,100%)}.edit #ed{display:flex}
+#ed button{background:#1a0c08cc;border-radius:22px;padding:0 16px;font-size:15px}#pick{background:var(--red)!important;color:#fff;font-weight:600}
+#cap{flex:1 1 190px;max-width:300px;height:44px;border-radius:22px;border:1.5px solid #fbe9cd80;background:#1a0c08cc;color:var(--cream);font:400 17px Kalam,Kavivanar,cursive;padding:2px 16px 0;user-select:text;-webkit-user-select:text}#cap:disabled{opacity:.5}#cap::placeholder{color:#fbe9cdb0}
+#close{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;background:#1a0c08aa}
+.busy #pick,.busy #add{opacity:.5;pointer-events:none}
+#toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 66px));translate:-50% 0;background:#1a0c08e6;padding:11px 20px;border-radius:22px;max-width:min(480px,90vw);text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}#toast.on{opacity:1}
+</style>
+<section id="panel" class="fade" aria-label="Polaroid"><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div id="nav"><button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p><b id="when"></b><small><span id="count"></span><span id="smp">, sample picture</span></small></p><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="mute" hidden aria-pressed="false" aria-label="Video sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6"/></svg></button></div>
+<div id="ed"><button id="pick"><span>Add photo or video</span></button><input id="cap" maxlength="40" placeholder="Write a caption" aria-label="Caption"><button id="del" hidden><span>Remove</span></button></div>
+<input id="file" type="file" accept="image/*,video/*" hidden><input id="many" type="file" accept="image/*,video/*" multiple hidden></section>
+<div id="toast" role="status"></div>
+<style>
+#load{position:fixed;inset:0;background:#071214b8;display:grid;place-content:center;justify-items:center;gap:18px;transition:opacity 1.1s,visibility 1.1s}#load.gone{opacity:0;visibility:hidden}
+#load h2{font:400 clamp(34px,6vw,56px)/1 Anton,Impact,sans-serif;margin:0}#load div{width:min(300px,70vw);height:3px;background:#fbe9cd33}#bar{display:block;height:100%;width:4%;background:var(--red);transition:width .3s}#loadmsg{margin:0;max-width:34ch;text-align:center}
+</style>
+<div id="load"><h2>2026 Memories Metro</h2><div><i id="bar"></i></div><p id="loadmsg">Hanging the lights…</p></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body></html>
