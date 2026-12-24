@@ -6,6 +6,7 @@ A cinematic 3D night metro that holds a year of memories. Touch the train, fly i
 
 ## Moving around
 - Drag to look. W A S D, scroll or the on-screen joystick to walk. Tap the floor to step forward.
+- Stand still and Bala and Gayathri play: they chase each other through the train, race, play hide and seek and catch, dance, and fool around. Tap either of them to start the next one.
 - Tap a polaroid to open it, a balloon to bump it, a lantern to dim the lights.
 - **Cinema ride** walks the whole train for you.
 
