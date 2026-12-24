@@ -37,6 +37,23 @@ export class Sound{
     if(k==='balloon'){tone(190,120,.28,.16);nz(900,5,.07,.12)}
     if(k==='light'){nz(2600,2,.12,.03);tone(1500,900,.03,.05)}
     if(k==='enter'){nz(180,.7,.55,2.6,'bandpass',2400);[880,1108,1318].forEach((f,i)=>tone(f,0,.07,1.6,1.9+i*.13))}
+    if(k==='step')nz(240+Math.random()*80,.9,.13,.06,'lowpass');
+    if(k==='whistle'){tone(2350,2500,.07,.16);tone(2350,2550,.08,.34,.2)}
+    if(k==='brake'){nz(3200,5,.22,1.2,'bandpass',1500);tone(2100,900,.05,1.2,0,'triangle')}
+    if(k==='laugh')[0,.14,.28,.42].forEach((o,i)=>tone(620-i*40,420-i*30,.09,.1,o,'triangle'));
+    if(k==='rise')tone(240,900,.08,.28,0,'triangle');
+    if(k==='splat'){nz(700,.7,.5,.2,'lowpass',120);tone(190,55,.35,.2)}
+    if(k==='boing'){for(let i=0;i<6;i++)tone(i%2?210:330,i%2?330:210,.16*Math.pow(.72,i),.09,i*.075,'triangle')}
+    if(k==='puff'){nz(900,.9,.22,.26,'bandpass',1900);tone(300,460,.05,.24,0,'triangle')}
+    if(k==='bang'){nz(1800,.4,.6,.09);nz(300,.5,.45,.2,'lowpass',90);tone(1300,200,.1,.22,.06,'triangle')}
+    if(k==='shrink')tone(1100,2300,.07,.3,0,'triangle');
+    if(k==='squeak')tone(1900,2700,.06,.07,0,'triangle');
+    if(k==='whirl'){tone(300,1200,.07,1.4,0,'triangle');nz(500,1.2,.12,1.4,'bandpass',1800)}
+    if(k==='tweet')[0,.11,.22].forEach((o,i)=>tone(2300+i*250,2900+i*200,.045,.08,o));
+    if(k==='gasp'){nz(700,1.3,.16,.5,'bandpass',1700);tone(330,520,.05,.45,0,'triangle')}
+    if(k==='achoo'){nz(2600,.6,.6,.16);nz(1200,.5,.4,.34,'bandpass',300);tone(620,170,.16,.26,0,'triangle')}
+    if(k==='dum'){tone(150,62,.5,.2);nz(260,.8,.2,.07,'lowpass')}
+    if(k==='tak'){tone(520,330,.2,.08,0,'triangle');nz(2100,1.2,.25,.06)}
     if(k==='pop'){tone(420,880,.09,.09);tone(1240,0,.03,.12,.05)}
     if(k==='swish')nz(500,.9,.13,.2,'bandpass',2600);
     if(k==='bonk'){tone(980,1750,.13,.07,0,'triangle');tone(1650,760,.12,.13,.07,'triangle');nz(420,1.4,.3,.09);tone(150,80,.3,.13)}
